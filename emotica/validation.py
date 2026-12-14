@@ -9,6 +9,7 @@ import re
 from PIL import Image, UnidentifiedImageError
 
 from emotica_core import overrides as expression_overrides
+from emotica_core import safety
 
 # field: (type, min, max)
 NUMERIC_FIELDS = {
@@ -205,6 +206,17 @@ def validate_generate(data, max_pixels: int) -> dict:
         if not isinstance(data.get(key, False), bool):
             errors[key] = "must be true or false"
 
+    found = safety.blocked(
+        settings.get("ad_prompt", ""),
+        settings.get("edit_instruction", ""),
+        " ".join(str(name) for name, _ in loras),
+        " ".join(str((o or {}).get("prompt", "")) for o in (custom or {}).values()),
+        (animation or {}).get("extra", ""),
+        (animation or {}).get("idle_motion", ""),
+    )
+    if found:
+        errors["prompt"] = "refused: sexual content with minors is never generated (" + ", ".join(found[:6]) + ")"
+
     if errors:
         raise ValidationError(errors)
 
@@ -353,6 +365,9 @@ def validate_live2d(data, max_pixels: int) -> dict:
             errors[key] = "must be text of at most 2000 characters"
         else:
             settings[key] = value
+    found = safety.blocked(*(settings.get(key, "") for key in ("character_description", "inner_wear", "outfit_prompt", "outer_garment")))
+    if found:
+        errors["settings"] = "refused: sexual content with minors is never generated (" + ", ".join(found[:6]) + ")"
     if raw.get("remove_background") is not None:
         settings["remove_background"] = bool(raw["remove_background"])
     for key, (cast, low, high) in NUMERIC_FIELDS.items():

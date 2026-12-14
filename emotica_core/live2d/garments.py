@@ -128,7 +128,7 @@ HALF_DEFAULTS = {
     "waist": "untied and hanging loose",
 }
 HALF_ACTION_WORDS = ("slip", "unbutton", "open", "lift", "pull", "hang", "off", "down", "up", "roll", "untie", "loosen", "unzip", "push", "fold", "drop", "hike", "lower", "undone", "half")
-CHILD_LOOKS = ("child", "teen", "kid", "loli")
+CHILD_LOOKS = ("child", "teen", "kid", "loli", "shota", "minor", "underage", "preteen", "toddler", "infant", "baby", "young girl", "young boy", "adolescent", "juvenile")
 
 SLOT_ALIASES = {
     "outer_wear": "outerwear", "outer": "outerwear", "jacket": "outerwear", "coat": "outerwear", "topwear": "top", "upper": "top", "shirt": "top",

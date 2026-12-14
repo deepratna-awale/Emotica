@@ -97,7 +97,7 @@ def test_expression_prompts_auto_family_from_checkpoint(comfy):
 
     assert names == ["anger", "joy"] and count == 2
     assert prompts[0].startswith("score_9, score_8_up, score_7_up, 1girl, cinematic expression style, ")
-    assert negative == "lowres, score_4, score_5, score_6"
+    assert negative == "lowres, score_4, score_5, score_6, loli, shota, cub, young, child, underage"
 
 
 def test_expression_loras_applies_installed_files(comfy):

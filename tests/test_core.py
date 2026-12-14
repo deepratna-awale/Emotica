@@ -116,7 +116,7 @@ def test_generator_picks_family_from_checkpoint_and_adds_loras(face_image, fake_
     assert find_nested_key(payload, "ad_prompt").startswith(
         "score_9, score_8_up, score_7_up, 1girl, <lora:AutoExpress-expressions-pony:0.6>, cinematic expression style, "
     )
-    assert find_nested_key(payload, "ad_negative_prompt") == "lowres, score_4, score_5, score_6"
+    assert find_nested_key(payload, "ad_negative_prompt") == "lowres, score_4, score_5, score_6, loli, shota, cub, young, child, underage"
 
 
 def test_generator_stop_interrupts_backend(face_image, fake_backend):

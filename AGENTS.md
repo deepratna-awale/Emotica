@@ -220,6 +220,9 @@ Conventions:
 
 ## Safety and cost
 
+- Child-safety guards live in `emotica_core/safety.py` and are always on: child-safety tags in every negative
+  prompt, and prompts asking for sexualised minors refused (`safety.BlockedPrompt`, a 400 from the app). Never add a
+  setting that turns them off, and route every new prompt or negative prompt through them.
 - GPU pods bill until stopped: stop them as soon as a test is done, and say so.
 - API keys (RunPod, Civitai, Hugging Face, LLM) come from the environment; never commit or log them.
 - The standalone app is meant to run on the user's machine or a private network. Don't publish it as a

@@ -27,6 +27,7 @@ from functools import lru_cache
 
 from PIL import Image, ImageChops, ImageMath
 
+from . import safety
 from .instruction_edit import HF, PHOTO, ModelFile
 
 RESOURCE = pathlib.Path(__file__).resolve().parent / "resources" / "animations.json"
@@ -128,7 +129,7 @@ def motions() -> dict[str, str]:
 
 
 def negative_prompt() -> str:
-    return _load()["negative"]
+    return safety.enforce_negative(_load()["negative"], tags=safety.ANIMATION_NEGATIVE)
 
 
 # Settings -------------------------------------------------------------------
@@ -202,6 +203,7 @@ def build_motion_prompt(expression: str, idle_motion: str = "", style: str = "il
         motion = idle_motion
     else:
         motion = data["motions"].get(expression) or f"The character shows {expression} with small natural movements."
+    safety.check_prompt(motion, extra)
     suffix = data["photo_suffix"] if style == PHOTO else data["suffix"]
     parts = [data["prefix"], motion, extra.strip(), suffix]
     return " ".join(part for part in parts if part)

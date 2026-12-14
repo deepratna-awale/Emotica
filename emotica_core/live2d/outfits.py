@@ -25,6 +25,7 @@ import re
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageStat
 
+from .. import safety
 from . import layers
 
 INNER, NUDE = "inner_wear", "nude_body"
@@ -34,18 +35,9 @@ OUTER_HALF = "outer_wear_half"  # the coat slipped halfway off the shoulders
 TOP_HALF = "top_half"  # the shirt or top opened at the front (from MID)
 BOTTOM_HALF = "bottom_half"  # the skirt lifted, or the trousers pulled down a little (from MID)
 
-# Words that read as a child or a young teenager. A character described with any of them gets no
-# body or inner wear layers, whatever else the settings say.
-MINOR_TERMS = (
-    "child", "children", "kid", "kids", "toddler", "baby", "infant", "minor", "underage", "under age",
-    "preteen", "pre-teen", "tween", "young girl", "young boy", "little girl", "little boy", "schoolgirl",
-    "schoolboy", "school girl", "school boy", "elementary", "middle school", "middle schooler",
-    "junior high", "grade school", "loli", "lolicon", "shota", "shotacon", "toddlercon", "jailbait",
-    "petite child", "childlike", "child-like", "kindergarten", "daughter", "son", "teen", "teenager",
-    "teenage", "adolescent", "pubescent", "prepubescent", "juvenile", "youngster",
-)
-_YEARS = re.compile(r"\b(1[0-7]|[1-9])\s*(?:-|\s)?(?:years?|yrs?|y/?o)\b(?:\s*old)?", re.IGNORECASE)
-_AGE = re.compile(r"\bage[d:]?\s*(1[0-7]|[1-9])\b", re.IGNORECASE)
+# Words that read as a child or a young teenager (shared with every other guard, see emotica_core.safety).
+# A character described with any of them gets no body or inner wear layers, whatever else the settings say.
+MINOR_TERMS = safety.MINOR_TERMS
 
 KEEP = (
     "Keep the face, expression, hair, pose, body proportions, camera framing, line art, colours, "
@@ -55,11 +47,7 @@ KEEP = (
 
 def blocked_terms(*texts: str) -> list[str]:
     """The child-coded words and ages found in texts (empty when none)."""
-    text = " ".join(t for t in texts if t).lower()
-    found = [term for term in MINOR_TERMS if re.search(r"(?<![a-z])" + re.escape(term) + r"(?![a-z])", text)]
-    found += [m.group(0) for m in _YEARS.finditer(text)]
-    found += [m.group(0) for m in _AGE.finditer(text)]
-    return found
+    return safety.minor_terms(*texts)
 
 
 def drawing_score(image: Image.Image) -> float:

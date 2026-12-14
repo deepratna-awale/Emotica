@@ -42,8 +42,10 @@ from functools import lru_cache
 
 if __package__:
     from . import intensity as expression_intensity
+    from . import safety
 else:  # run as a script: python .../emotica_core/instruction_edit.py check <ComfyUI folder>
     import intensity as expression_intensity
+    import safety
 
 INPAINT = "inpaint"
 INSTRUCT = "instruct"
@@ -120,6 +122,7 @@ def build_pose_instruction(expression: str, pose: bool | str = True, extra: str 
         extra (str): Optional extra text, e.g. "Keep the glasses on."
         style (str): ILLUSTRATION or PHOTO.
     """
+    safety.check_prompt(extra, pose if isinstance(pose, str) else "")
     data = _load_poses()
     parts = [
         "Change only the pose.",
@@ -169,6 +172,7 @@ def build_instruction(
         closed_mouth (bool): Keep the mouth closed (for animated sprites, where an open mouth in the still
             opens and closes during the clip and looks like talking).
     """
+    safety.check_prompt(extra, pose if isinstance(pose, str) else "")
     data = _load()
     if expression not in data["expressions"]:
         raise KeyError(f"No edit instruction for '{expression}'. Valid names: {', '.join(data['expressions'])}")

@@ -5,7 +5,7 @@ from typing import Iterator, Protocol
 
 from PIL import Image, PngImagePlugin
 
-from . import expression_sets, instruction_edit, overrides
+from . import expression_sets, instruction_edit, overrides, safety
 from . import intensity as expression_intensity
 from .expressions import DEFAULT_FLAVOR, resolve_flavor
 from .images import pil_to_b64
@@ -135,6 +135,7 @@ class ExpressionGenerator:
                 local["ad_denoising_strength"] = round(min(1.0, float(denoise) * expression_intensity.denoise_scale(intensity)), 3)
             base_prompt = expression_sets.join_prompt(local.get("ad_prompt", ""), expression_intensity.scale_lora_tags(lora_prompt, intensity))
             local["ad_negative_prompt"] = expression_sets.build_negative(local.get("ad_negative_prompt", ""), family)
+            local["negative_prompt"] = safety.enforce_negative(local.get("negative_prompt", ""), family)
 
             source = b64_image
             if poses is not None and poses.get(expression_name):
@@ -222,6 +223,7 @@ class ExpressionGenerator:
             instruction = (override or {}).get("prompt") or instruction_edit.build_instruction(
                 expression_name, extra, style, value, pose=pose, closed_mouth=closed_mouth
             )
+            safety.check_prompt(instruction, pose if isinstance(pose, str) else "")
             result = self.backend.instruction_edit(
                 b64_image, instruction, dataclasses.replace(edit_settings, intensity=value, photo=style == instruction_edit.PHOTO, pose=bool(pose))
             )

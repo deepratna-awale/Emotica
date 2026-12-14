@@ -61,7 +61,7 @@ def test_build_prompt_adds_missing_quality_tags_once():
 
 def test_build_negative_does_not_duplicate():
     negative = expression_sets.build_negative("score_4, blurry", "pony")
-    assert negative == "score_4, blurry, score_5, score_6"
+    assert negative == "score_4, blurry, score_5, score_6, loli, shota, cub, young, child, underage"
 
 
 def test_join_prompt_skips_blanks():

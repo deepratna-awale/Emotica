@@ -19,7 +19,7 @@ import pathlib
 import re
 from functools import lru_cache
 
-from . import expression_loras
+from . import expression_loras, safety
 from . import intensity as expression_intensity
 
 EXPRESSIONS_DIR = pathlib.Path(__file__).resolve().parent / "resources" / "expressions"
@@ -126,6 +126,7 @@ def build_prompt(base_prompt, expression, family_id, add_quality_tags=True, inte
     expression_prompt replaces the family's tags for the expression (a per-expression override) and is
     used as written, without the intensity weighting.
     """
+    safety.check_prompt(base_prompt, expression_prompt)
     family = _load(family_id)
     quality = _missing_tags(base_prompt, family["quality_tags"]) if add_quality_tags else []
     lora_scale = 1.0 if intensity is None else expression_intensity.lora_scale(intensity)
@@ -141,6 +142,7 @@ def build_prompt(base_prompt, expression, family_id, add_quality_tags=True, inte
 
 
 def build_negative(base_negative, family_id):
-    """Base negative plus any of the family's negative tags not already there."""
+    """Base negative plus any of the family's negative tags and child-safety tags not already there."""
     family = _load(family_id)
-    return join_prompt(base_negative, ", ".join(_missing_tags(base_negative, family["negative"])))
+    negative = join_prompt(base_negative, ", ".join(_missing_tags(base_negative, family["negative"])))
+    return safety.enforce_negative(negative, family_id)
